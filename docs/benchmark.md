@@ -1,7 +1,11 @@
 # Guardrail benchmark — design notes
 
-Status: **design + harness in development.** No results have been produced yet, and nothing in
-this document is a claim about measured effects.
+Status: **original design note.** The harness that implements this design is
+[`agent-bench`](https://github.com/momo-nezzaroual/agent-bench); the maintained protocol, with
+the per-task budgets actually used, is
+[`agent-bench/docs/research.md`](https://github.com/momo-nezzaroual/agent-bench/blob/main/docs/research.md).
+The `limits` in the example tasks below were the planning estimates. Nothing in this document
+is a claim about measured effects.
 
 ## Question
 

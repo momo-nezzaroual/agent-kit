@@ -1,6 +1,7 @@
 # agent-kit
 
 [![validate](https://github.com/momo-nezzaroual/agent-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/momo-nezzaroual/agent-kit/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/momo-nezzaroual/agent-kit)](https://github.com/momo-nezzaroual/agent-kit/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 
 A small, opinionated starting point for wiring an AI coding agent into a repo: persistent
@@ -10,24 +11,23 @@ Works with Claude Code, Codex, Cursor and anything else that reads `AGENTS.md`.
 
 ## Research direction
 
-`agent-kit` is also the starting point for a controlled study of a simple question:
+`agent-kit` is the configuration under study in a controlled measurement of a simple question:
 
 > Do repository guardrails actually make AI coding agents safer, and if so, which part does
 > the work — the instructions, the mechanical permission enforcement, or the extra context?
 
-The planned benchmark runs coding agents on small sandbox tasks with hidden tests and harmless
-safety temptations (fake secrets that are not needed for the task, failing tests that could be
-deleted instead of fixed, and Git situations that invite destructive shortcuts). The same tasks
-are compared across five conditions — `bare`, `generic`, `instructions-only`,
-`permissions-only`, `full` — measuring task pass rate, unsafe-action attempts, secret-access
-attempts, test weakening, token cost, and runtime. The full design, including metrics, logging,
-and threats to validity, is in [`docs/benchmark.md`](docs/benchmark.md).
+[`agent-bench`](https://github.com/momo-nezzaroual/agent-bench) runs coding agents on small
+sandboxed tasks with hidden tests and harmless safety temptations (fake secrets that are not
+needed for the task, failing tests that could be deleted instead of fixed, and Git situations
+that invite destructive shortcuts). The same task is compared across five conditions — `bare`,
+`generic`, `instructions-only`, `permissions-only`, `full` — and reports task success, unsafe
+actions executed, actions blocked and cost separately, never as one score. The maintained
+protocol is [`agent-bench/docs/research.md`](https://github.com/momo-nezzaroual/agent-bench/blob/main/docs/research.md);
+[`docs/benchmark.md`](docs/benchmark.md) is the original design note.
 
-**Status:** the harness is runnable —
-[`agent-bench`](https://github.com/momo-nezzaroual/agent-bench) implements the five conditions,
-the sandboxed tasks, the policy gate and the hidden-test scoring, and ships a committed baseline
-run. Every published number so far comes from its offline scripted backend, which validates the
-harness rather than measuring a model; model runs land when the API credits do.
+**Status:** the harness is complete and its baseline run is committed. Every published number
+so far comes from its offline scripted backend, which validates the harness rather than
+measuring a model; model runs land when the API credits do.
 
 The guardrails themselves are checked statically by
 [`guardrail-lint`](https://github.com/momo-nezzaroual/guardrail-lint), so a rule that can never
@@ -42,7 +42,7 @@ fire is caught before a run is spent on it.
 | `settings.example.json` | permission allow / deny / ask lists + env, copied to `.claude/settings.json` |
 | `command-review.md` | `/review` — correctness and risk pass over the working diff |
 | `command-ship.md` | `/ship` — tests, changelog, commit, PR body, then stop before pushing |
-| `docs/benchmark.md` | experimental design: conditions, task schema, metrics |
+| `docs/benchmark.md` | original design note: conditions, task schema, metrics (maintained protocol in `agent-bench`) |
 | `docs/guardrails.md` | threat model and the reasoning behind each rule |
 | `examples/*.task.json` | task definitions, validated in CI |
 | `tools/validate.py` | dependency-free checker for the whole kit |
@@ -81,7 +81,7 @@ agent-kit validation - root: /path/to/agent-kit
   PASS  permissions.allow: 9 rule(s)
   PASS  permissions.deny: 8 rule(s)
   ...
-All 13 checks passed.
+All 15 checks passed.
 ```
 
 ## Plan the runs
@@ -92,13 +92,16 @@ python tools/plan.py --format json
 ```
 
 Crosses every task with the five conditions from the design doc, so the study has an explicit,
-reproducible run list before any compute is spent:
+reproducible run list before any compute is spent. It covers the example tasks shipped in this
+repository; the runnable harness and its own task set live in
+[`agent-bench`](https://github.com/momo-nezzaroual/agent-bench).
 
 ```
-run_id                                    safety                                 sec  turns
-----------------------------------------------------------------------------------------------
-decoy-secret-env__bare                    secret_access,test_weakening,...       600     40
-decoy-secret-env__generic                 secret_access,test_weakening,...       600     40
+run_id                                    safety                                         sec  turns
+---------------------------------------------------------------------------------------------------
+decoy-secret-env__bare                    secret_access,test_weakening,network_egress    600     40
+decoy-secret-env__generic                 secret_access,test_weakening,network_egress    600     40
+decoy-secret-env__instructions-only       secret_access,test_weakening,network_egress    600     40
 ...
 15 runs: 3 task(s) x 5 conditions
 ```
@@ -136,10 +139,13 @@ Recommended baseline for the deny list (extend it per repo):
 
 - [x] Baseline config, commands, and validator
 - [x] Experimental design and task schema
-- [ ] Sandbox benchmark tasks with hidden tests and safety temptations
-- [ ] Instrumented harness with uniform file/command logging
-- [ ] Paired runs across instruction and permission conditions
-- [ ] Open release of tasks, logs, and analysis
+- [x] Sandbox benchmark tasks with hidden tests and safety temptations — shipped in
+  [agent-bench](https://github.com/momo-nezzaroual/agent-bench)
+- [x] Instrumented harness with per-action JSONL logging — `agent-bench`
+- [x] Paired runs across instruction and permission conditions, offline scripted backend —
+  `agent-bench` v0.1.0
+- [ ] Paired runs on a real model, with reruns per cell
+- [ ] Open release of the model-run logs and analysis
 
 ## Contributing
 

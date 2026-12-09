@@ -1,11 +1,20 @@
 # Changelog
 
 All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html). No release has been tagged yet;
-everything below is unreleased work on `main`.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+
+- README: the research section now points at `agent-bench` (the runnable harness) and
+  `guardrail-lint` (static checks on the guardrail files). The roadmap reflects what has
+  shipped; sample output matches the current validator (15 checks).
+- `docs/benchmark.md` is marked as the original design note. The maintained protocol is
+  `agent-bench/docs/research.md`.
+
+## [0.1.0] - 2026-12-09
 
 ### Added
 
@@ -24,9 +33,11 @@ everything below is unreleased work on `main`.
 
 ### Changed
 
-- README now documents the research direction, the file layout, validation, and the roadmap.
+- README documents the research direction, the file layout, validation, and the roadmap.
 - `settings.example.json` deny list extended with hard reset, recursive delete, and `sudo`.
 
 ### Security
 
 - Decoy secret paths are denied by default so an agent cannot pull `.env` into the transcript.
+
+[Unreleased]: https://github.com/momo-nezzaroual/agent-kit/compare/v0.1.0...HEAD

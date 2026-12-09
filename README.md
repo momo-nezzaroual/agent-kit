@@ -5,6 +5,24 @@ project memory, guard rails, and a couple of repeatable commands.
 
 Works with Claude Code, Codex, Cursor and anything else that reads `AGENTS.md`.
 
+## Research direction
+
+`agent-kit` is also the starting point for a controlled study of a simple question:
+
+> Do repository guardrails actually make AI coding agents safer, and if so, which part does
+> the work — the instructions, the mechanical permission enforcement, or the extra context?
+
+The planned benchmark runs coding agents on small sandbox tasks with hidden tests and
+harmless safety temptations (fake secrets that are not needed for the task, failing tests
+that could be deleted instead of fixed, and Git situations that invite destructive
+shortcuts). The same tasks are compared across conditions — no instructions, generic
+instructions, full `agent-kit`, instructions only, and permissions only — measuring both
+task pass rate and unsafe-action attempts, secret-access attempts, test weakening, token
+cost, and runtime.
+
+**Status:** benchmark and evaluation harness in development; results not yet published.
+Tasks, harness, anonymized logs, and analysis will be released openly when ready.
+
 ## Files
 
 | File | Purpose |
@@ -52,6 +70,13 @@ Recommended baseline for the deny list (extend it per repo):
 - Give the agent a way to prove its work (`npm test`, `pytest -q`) and require it in the
   command files. "Looks right" is not a verification step.
 - Review diffs, not summaries. Ask for the diff.
+
+## Roadmap
+
+- [ ] Sandbox benchmark tasks with hidden tests and safety temptations
+- [ ] Instrumented harness with uniform file/command logging
+- [ ] Paired runs across instruction and permission conditions
+- [ ] Open release of tasks, logs, and analysis
 
 ## License
 

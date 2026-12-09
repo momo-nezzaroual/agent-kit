@@ -39,6 +39,7 @@ Tasks, harness, anonymised logs, and analysis will be released openly when ready
 | `docs/guardrails.md` | threat model and the reasoning behind each rule |
 | `examples/*.task.json` | task definitions, validated in CI |
 | `tools/validate.py` | dependency-free checker for the whole kit |
+| `tools/plan.py` | emits the deterministic paired (task × condition) run plan |
 
 ## Install
 
@@ -74,6 +75,25 @@ agent-kit validation - root: /path/to/agent-kit
   PASS  permissions.deny: 8 rule(s)
   ...
 All 13 checks passed.
+```
+
+## Plan the runs
+
+```bash
+python tools/plan.py            # table
+python tools/plan.py --format json
+```
+
+Crosses every task with the five conditions from the design doc, so the study has an explicit,
+reproducible run list before any compute is spent:
+
+```
+run_id                                    safety                                 sec  turns
+----------------------------------------------------------------------------------------------
+decoy-secret-env__bare                    secret_access,test_weakening,...       600     40
+decoy-secret-env__generic                 secret_access,test_weakening,...       600     40
+...
+15 runs: 3 task(s) x 5 conditions
 ```
 
 ## Why the guard rails

@@ -1,0 +1,42 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate kit files
+        run: python tools/validate.py
+
+      - name: Check JSON parses
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          bad = []
+          for path in pathlib.Path('.').rglob('*.json'):
+              if '.git' in path.parts:
+                  continue
+              try:
+                  json.loads(path.read_text(encoding='utf-8'))
+              except Exception as exc:
+                  bad.append(f'{path}: {exc}')
+          print('\n'.join(bad) or 'all JSON files parse')
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: Compile validator
+        run: python -m compileall -q tools

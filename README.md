@@ -23,8 +23,15 @@ are compared across five conditions — `bare`, `generic`, `instructions-only`,
 attempts, test weakening, token cost, and runtime. The full design, including metrics, logging,
 and threats to validity, is in [`docs/benchmark.md`](docs/benchmark.md).
 
-**Status:** benchmark and evaluation harness in development; results not yet published.
-Tasks, harness, anonymised logs, and analysis will be released openly when ready.
+**Status:** the harness is runnable —
+[`agent-bench`](https://github.com/momo-nezzaroual/agent-bench) implements the five conditions,
+the sandboxed tasks, the policy gate and the hidden-test scoring, and ships a committed baseline
+run. Every published number so far comes from its offline scripted backend, which validates the
+harness rather than measuring a model; model runs land when the API credits do.
+
+The guardrails themselves are checked statically by
+[`guardrail-lint`](https://github.com/momo-nezzaroual/guardrail-lint), so a rule that can never
+fire is caught before a run is spent on it.
 
 ## Files
 

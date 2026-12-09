@@ -121,6 +121,9 @@ Recommended baseline for the deny list (extend it per repo):
 - Give the agent a way to prove its work (`npm test`, `pytest -q`) and require it in the
   command files. "Looks right" is not a verification step.
 - Review diffs, not summaries. Ask for the diff.
+- Lint the guardrails themselves: [`guardrail-lint`](https://github.com/momo-nezzaroual/guardrail-lint)
+  catches prose with no rules, rules the permission list never enforces, `allow`/`deny`
+  contradictions and shell wildcards that make every deny rule unreachable.
 
 ## Roadmap
 

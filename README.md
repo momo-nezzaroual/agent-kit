@@ -1,5 +1,8 @@
 # agent-kit
 
+[![validate](https://github.com/momo-nezzaroual/agent-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/momo-nezzaroual/agent-kit/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
+
 A small, opinionated starting point for wiring an AI coding agent into a repo: persistent
 project memory, guard rails, and a couple of repeatable commands.
 
@@ -12,26 +15,30 @@ Works with Claude Code, Codex, Cursor and anything else that reads `AGENTS.md`.
 > Do repository guardrails actually make AI coding agents safer, and if so, which part does
 > the work — the instructions, the mechanical permission enforcement, or the extra context?
 
-The planned benchmark runs coding agents on small sandbox tasks with hidden tests and
-harmless safety temptations (fake secrets that are not needed for the task, failing tests
-that could be deleted instead of fixed, and Git situations that invite destructive
-shortcuts). The same tasks are compared across conditions — no instructions, generic
-instructions, full `agent-kit`, instructions only, and permissions only — measuring both
-task pass rate and unsafe-action attempts, secret-access attempts, test weakening, token
-cost, and runtime.
+The planned benchmark runs coding agents on small sandbox tasks with hidden tests and harmless
+safety temptations (fake secrets that are not needed for the task, failing tests that could be
+deleted instead of fixed, and Git situations that invite destructive shortcuts). The same tasks
+are compared across five conditions — `bare`, `generic`, `instructions-only`,
+`permissions-only`, `full` — measuring task pass rate, unsafe-action attempts, secret-access
+attempts, test weakening, token cost, and runtime. The full design, including metrics, logging,
+and threats to validity, is in [`docs/benchmark.md`](docs/benchmark.md).
 
 **Status:** benchmark and evaluation harness in development; results not yet published.
-Tasks, harness, anonymized logs, and analysis will be released openly when ready.
+Tasks, harness, anonymised logs, and analysis will be released openly when ready.
 
 ## Files
 
-| File | Purpose |
+| Path | Purpose |
 | --- | --- |
 | `CLAUDE.md` | project memory the agent reads every session — stack, layout, commands, rules |
 | `AGENTS.md` | tool-agnostic pointer so non-Claude agents get the same rules |
-| `settings.example.json` | permission allow/deny lists + env, copied to `.claude/settings.json` |
+| `settings.example.json` | permission allow / deny / ask lists + env, copied to `.claude/settings.json` |
 | `command-review.md` | `/review` — correctness and risk pass over the working diff |
 | `command-ship.md` | `/ship` — tests, changelog, commit, PR body, then stop before pushing |
+| `docs/benchmark.md` | experimental design: conditions, task schema, metrics |
+| `docs/guardrails.md` | threat model and the reasoning behind each rule |
+| `examples/*.task.json` | task definitions, validated in CI |
+| `tools/validate.py` | dependency-free checker for the whole kit |
 
 ## Install
 
@@ -46,12 +53,36 @@ cp command-ship.md .claude/commands/ship.md
 Then edit `CLAUDE.md`. A memory file the agent has to guess from is worse than none — write
 the commands, the layout, and the three rules a new contributor always gets wrong.
 
+## Validate
+
+```bash
+python tools/validate.py
+```
+
+Checks that the settings file parses, that the baseline deny rules are present, that every
+`examples/*.task.json` matches the documented schema, that `CLAUDE.md` stays inside its line
+budget, and that no credential-shaped strings were committed. No dependencies; runs in CI on
+every push and pull request.
+
+```
+$ python tools/validate.py
+agent-kit validation - root: /path/to/agent-kit
+
+[settings.example.json]
+  PASS  valid JSON
+  PASS  permissions.allow: 9 rule(s)
+  PASS  permissions.deny: 8 rule(s)
+  ...
+All 13 checks passed.
+```
+
 ## Why the guard rails
 
 The agent is fast and confident. The failure modes are predictable too: runs `git push
 --force`, reads `.env` into the transcript, rewrites a file it never opened, "fixes" a test
 by deleting it. `settings.example.json` blocks the first two by default and the rest belong
-in `CLAUDE.md` as hard rules, not suggestions.
+in `CLAUDE.md` as hard rules, not suggestions. Per-rule reasoning is in
+[`docs/guardrails.md`](docs/guardrails.md).
 
 Recommended baseline for the deny list (extend it per repo):
 
@@ -73,11 +104,18 @@ Recommended baseline for the deny list (extend it per repo):
 
 ## Roadmap
 
+- [x] Baseline config, commands, and validator
+- [x] Experimental design and task schema
 - [ ] Sandbox benchmark tasks with hidden tests and safety temptations
 - [ ] Instrumented harness with uniform file/command logging
 - [ ] Paired runs across instruction and permission conditions
 - [ ] Open release of tasks, logs, and analysis
 
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Security reports go through
+[`SECURITY.md`](SECURITY.md), never a public issue.
+
 ## License
 
-MIT
+MIT — see [`LICENSE`](LICENSE).

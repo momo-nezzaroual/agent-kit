@@ -1,0 +1,39 @@
+name: Rule suggestion
+description: Propose a deny rule, a task, or a doc change
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you proposing?
+      options:
+        - Deny / ask rule
+        - Benchmark task
+        - Documentation
+        - Command file
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: Failure mode
+      description: What does the agent do today, and what damage does it cause?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: The rule, task JSON, or doc diff. Keep it minimal.
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I ran `python tools/validate.py` and it passes.
+          required: false
+        - label: This does not add a dependency.
+          required: true
